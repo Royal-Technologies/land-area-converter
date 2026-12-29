@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangladesh Land Area Converter (জমির পরিমাপ ক্যালকুলেটর) — Royal Technologies</title>
+    <meta name="description" content="Convert Bangladesh land units (Shotok/Decimal, Katha, Bigha, Acre, Kani, Gonda, Kora, Hectare, Sq Ft), calculate irregular 4-side plots with SVG diagram, and divide shares (Hisya / আনা-গণ্ডা).">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://www.royaltechbd.com/wp-content/uploads/2023/08/cropped-Logo-512-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://www.royaltechbd.com/wp-content/uploads/2023/08/cropped-Logo-512-180x180.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="https://www.royaltechbd.com/" class="brand-link" target="_blank" rel="noopener noreferrer">
+                <img src="https://www.royaltechbd.com/wp-content/uploads/2026/09/Royal-Technologies-Logo.png" alt="Royal Technologies" class="brand-logo">
+            </a>
+            <nav class="header-nav" aria-label="Primary">
+                <a href="https://www.royaltechbd.com/free-tools/" target="_blank" rel="noopener noreferrer">Free Tools</a>
+                <a href="https://github.com/Royal-Technologies/land-area-converter" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">
+                    <span class="theme-icon" aria-hidden="true">🌙</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <section class="hero">
+            <span class="eyebrow">BD Utility &bull; জমির পরিমাপ ক্যালকুলেটর</span>
+            <h1>Bangladesh Land Area Converter</h1>
+            <p class="subtitle">শতক, কাঠা, বিঘা, একর, কানি, গণ্ডা, কড়া, বর্গফুট ও হেক্টরের তাৎক্ষণিক রূপান্তর, আঁকাবাঁকা জমির ক্ষেত্রফল ও আনা-গণ্ডা অংশ হিসাব।</p>
+        </section>
+
+        <nav class="tool-tabs" role="tablist" aria-label="Land calculator modes">
+            <button type="button" class="tool-tab active" role="tab" aria-selected="true" data-tab="converter">Unit Converter (একক রূপান্তর)</button>
+            <button type="button" class="tool-tab" role="tab" aria-selected="false" data-tab="plot">Plot Area (জমির ক্ষেত্রফল)</button>
+            <button type="button" class="tool-tab" role="tab" aria-selected="false" data-tab="hisya">Share / Hisya (অংশ হিসাব)</button>
+        </nav>
+
+        <!-- TAB 1: UNIT CONVERTER -->
+        <section class="card tab-panel active" id="panel-converter" role="tabpanel">
+            <div class="converter-top">
+                <div class="field grow">
+                    <label for="convValue">Enter Area (পরিমাণ লিখুন)</label>
+                    <input type="number" id="convValue" class="text-input lg" value="1" min="0" step="any">
+                </div>
+                <div class="field grow">
+                    <label for="convUnit">Select Unit (একক নির্বাচন করুন)</label>
+                    <select id="convUnit" class="select-input lg"></select>
+                </div>
+                <div class="field">
+                    <label for="kaniMode">Kani Standard (কানি)</label>
+                    <select id="kaniMode" class="select-input lg">
+                        <option value="120">Standard (120 Decimal)</option>
+                        <option value="40">Regional (40 Decimal)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="convGrid" class="result-grid"></div>
+
+            <div class="panel-actions">
+                <span class="muted small-note">Note: Standard Bangladesh ratios — 1 Acre = 100 Shotok = 43,560 sq ft; 1 Katha = 720 sq ft; 1 Bigha = 20 Katha.</span>
+                <div class="btn-group">
+                    <button type="button" id="copyConvBtn" class="btn btn-primary btn-sm">Copy Summary</button>
+                    <button type="button" id="printBtn" class="btn btn-secondary btn-sm">Print</button>
+                    <button type="button" id="resetConvBtn" class="btn btn-ghost btn-sm">Reset</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PLOT AREA CALCULATOR -->
+        <section class="card tab-panel" id="panel-plot" role="tabpanel" hidden>
+            <div class="shape-tabs" role="group" aria-label="Plot shape">
+                <button type="button" class="pill active" data-shape="quad">4-Side Irregular (চতুর্ভুজ)</button>
+                <button type="button" class="pill" data-shape="rect">Rectangle (আয়তক্ষেত্র)</button>
+                <button type="button" class="pill" data-shape="tri">Triangle (ত্রিভুজ)</button>
+            </div>
+
+            <div class="plot-layout">
+                <div class="plot-inputs">
+                    <div id="plotFields" class="fields-grid"></div>
+                    <div class="field" style="margin-top:12px">
+                        <label for="plotUnit">Input Measurement Unit (পরিমাপের একক)</label>
+                        <select id="plotUnit" class="select-input">
+                            <option value="ft" selected>Feet (ফুট)</option>
+                            <option value="m">Meters (মিটার)</option>
+                            <option value="yd">Yards / Goj (গজ)</option>
+                        </select>
+                    </div>
+                    <div class="plot-note" id="plotHint"></div>
+                </div>
+                <div class="plot-diagram-box">
+                    <svg id="plotSvg" viewBox="0 0 320 220" width="100%" aria-label="Plot diagram"></svg>
+                </div>
+            </div>
+
+            <div id="plotResults" class="plot-results"></div>
+            <div class="panel-actions">
+                <span class="muted small-note" id="plotMethodNote"></span>
+                <div class="btn-group">
+                    <button type="button" id="copyPlotBtn" class="btn btn-primary btn-sm">Copy Plot Summary</button>
+                    <button type="button" id="resetPlotBtn" class="btn btn-ghost btn-sm">Reset</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SHARE / HISYA CALCULATOR -->
+        <section class="card tab-panel" id="panel-hisya" role="tabpanel" hidden>
+            <div class="hisya-top">
+                <div class="field grow">
+                    <label for="hisyaTotal">Total Land Area (মোট জমি)</label>
+                    <input type="number" id="hisyaTotal" class="text-input" value="100" min="0" step="any">
+                </div>
+                <div class="field grow">
+                    <label for="hisyaUnit">Unit (একক)</label>
+                    <select id="hisyaUnit" class="select-input">
+                        <option value="shotok" selected>Shotok / Decimal (শতক)</option>
+                        <option value="katha">Katha (কাঠা)</option>
+                        <option value="bigha">Bigha (বিঘা)</option>
+                        <option value="acre">Acre (একর)</option>
+                        <option value="sqft">Square Feet (বর্গফুট)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="sub-tabs">
+                <button type="button" class="pill active" data-hisya-mode="agkkt">আনা-গণ্ডা-কড়া-ক্রান্তি-তিল</button>
+                <button type="button" class="pill" data-hisya-mode="decimal">Decimal / % Share (দশমিক/শতাংশ)</button>
+            </div>
+
+            <!-- AGKKT Mode -->
+            <div id="hisyaAgkkt">
+                <p class="muted small-note">16 Ana = 1 Full Share &bull; 20 Gonda = 1 Ana &bull; 4 Kora = 1 Gonda &bull; 3 Kranti = 1 Kora &bull; 20 Til = 1 Kranti</p>
+                <div class="agkkt-grid">
+                    <div class="field"><label for="inAna">Ana (আনা, 0–16)</label><input type="number" id="inAna" class="text-input" value="4" min="0" max="16"></div>
+                    <div class="field"><label for="inGonda">Gonda (গণ্ডা, 0–19)</label><input type="number" id="inGonda" class="text-input" value="0" min="0" max="19"></div>
+                    <div class="field"><label for="inKora">Kora (কড়া, 0–3)</label><input type="number" id="inKora" class="text-input" value="0" min="0" max="3"></div>
+                    <div class="field"><label for="inKranti">Kranti (ক্রান্তি, 0–2)</label><input type="number" id="inKranti" class="text-input" value="0" min="0" max="2"></div>
+                    <div class="field"><label for="inTil">Til (তিল, 0–19)</label><input type="number" id="inTil" class="text-input" value="0" min="0" max="19"></div>
+                </div>
+                <div id="agkktResult" class="hisya-result-cards"></div>
+            </div>
+
+            <!-- Decimal Share Mode -->
+            <div id="hisyaDecimal" hidden>
+                <div class="share-list" id="shareList"></div>
+                <div class="btn-group" style="margin-top:10px">
+                    <button type="button" id="addShareBtn" class="btn btn-secondary btn-sm">+ Add Owner (মালিক যোগ করুন)</button>
+                    <button type="button" id="splitEqualBtn" class="btn btn-ghost btn-sm">Split Equally</button>
+                </div>
+                <div class="progress-summary" id="shareProgress"></div>
+            </div>
+        </section>
+
+        <!-- Reference Table -->
+        <section class="card">
+            <h2 style="margin-top:0">Bangladesh Land Unit Reference Table</h2>
+            <div class="table-wrap">
+                <table class="ref-table">
+                    <thead>
+                        <tr>
+                            <th>Unit (একক)</th>
+                            <th>Square Feet (বর্গফুট)</th>
+                            <th>Shotok / Decimal (শতক)</th>
+                            <th>Square Meters (বর্গমিটার)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="refTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="info-grid">
+            <article class="card info-card">
+                <h2>How It Works</h2>
+                <ol class="steps-list">
+                    <li>Use <strong>Unit Converter</strong> to instantly translate any value across all Bangladeshi and international land units.</li>
+                    <li>Switch to <strong>Plot Area</strong> to measure irregular 4-side land with both average-side approximation and exact Heron's triangulation (diagonal method).</li>
+                    <li>Use <strong>Share / Hisya</strong> to calculate ownership shares in traditional <em>Ana-Gonda-Kora-Kranti-Til</em> or percentage ratios.</li>
+                </ol>
+            </article>
+            <article class="card info-card">
+                <h2>Frequently Asked Questions</h2>
+                <div class="faq-list">
+                    <details>
+                        <summary>বাংলাদেশে কানি ও গণ্ডার হিসাবে আঞ্চলিক পার্থক্য আছে কেন?</summary>
+                        <p>সরকারিভাবে ১ একর = ১০০ শতক এবং ১ বিঘা = ৩৩.০৬ শতক (২০ কাঠা)। তবে চট্টগ্রাম, নোয়াখালী, কুমিল্লা ও সিলেটের মতো অঞ্চলে স্থানীয়ভাবে কানি (৪০ শতক বনাম ১২০ শতক) ও গণ্ডার পরিমাপে পার্থক্য রয়েছে। তাই কানি সিলেক্টর থেকে প্রয়োজনীয় মান বেছে নিন।</p>
+                    </details>
+                    <details>
+                        <summary>অনিয়মিত ৪-বাহু জমির জন্য কোন পদ্ধতি বেশি নির্ভুল?</summary>
+                        <p>গড় দৈর্ঘ্য × গড় প্রস্থ পদ্ধতি কেবল প্রায়-আয়তাকার জমির জন্য আনুমানিক হিসাব দেয়। জমি বাঁকা বা কোণাকুণি হলে একটি কর্ণ (Diagonal) মেপে ত্রিভুজাকারে (Heron's formula) হিসাব করা সবচেয়ে নির্ভুল।</p>
+                    </details>
+                    <details>
+                        <summary>খতিয়ানের আনা-গণ্ডা-কড়া-ক্রান্তি-তিল কীভাবে হিসাব হয়?</summary>
+                        <p>১৬ আনা = সম্পূর্ণ জমি (১.০০)। ১ আনা = ২০ গণ্ডা, ১ গণ্ডা = ৪ কড়া, ১ কড়া = ৩ ক্রান্তি এবং ১ ক্রান্তি = ২০ তিল (মোট ৭৬,৮০০ তিল = ১৬ আনা)।</p>
+                    </details>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>
+            Developed by <a href="https://www.royaltechbd.com/" target="_blank" rel="noopener noreferrer">Royal Technologies</a>
+            &bull; <a href="https://www.royaltechbd.com/free-tools/" target="_blank" rel="noopener noreferrer">More Free Tools</a>
+            &bull; Open Source on <a href="https://github.com/Royal-Technologies/land-area-converter" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </p>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+</body>
+</html>
